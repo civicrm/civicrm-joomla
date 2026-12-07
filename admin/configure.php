@@ -105,20 +105,11 @@ CRM_Core_ClassLoader::singleton()->register();
 ";
 
   $string = trim($string);
-  if (version_compare(JVERSION, '4.0', 'ge')) {
-    \Joomla\Filesystem\File::write($adminPath . DIRECTORY_SEPARATOR .
-      'civicrm' . DIRECTORY_SEPARATOR .
-      'civicrm.config.php',
-      $string
-    );
-  }
-  else {
-    JFile::write($adminPath . DIRECTORY_SEPARATOR .
-      'civicrm' . DIRECTORY_SEPARATOR .
-      'civicrm.config.php',
-      $string
-    );
-  }
+  \Joomla\Filesystem\File::write($adminPath . DIRECTORY_SEPARATOR .
+    'civicrm' . DIRECTORY_SEPARATOR .
+    'civicrm.config.php',
+    $string
+  );
   return $string;
 }
 
@@ -143,12 +134,7 @@ function civicrm_setup_instance(string $adminPath): \Civi\Setup {
   $model = $setup->getModel();
 
   $jConfig = new JConfig();
-  if (version_compare(JVERSION, '4.0', 'ge')) {
-    $model->cmsBaseUrl = substr_replace(\Joomla\CMS\Uri\Uri::root(), '', -1, 1);
-  }
-  else {
-    $model->cmsBaseUrl = substr_replace(JURI::root(), '', -1, 1);
-  }
+  $model->cmsBaseUrl = substr_replace(\Joomla\CMS\Uri\Uri::root(), '', -1, 1);
   $model->cmsDb = [
     'username' => $jConfig->user,
     'password' => $jConfig->password,
@@ -203,12 +189,7 @@ AND table_schema = "' . $setup->getModel()->db['database'] . '" ';
     $dbResult = CRM_Core_DAO::singleValueQuery($dbQuery);
   }
   else {
-    if (version_compare(JVERSION, '4.0', 'ge')) {
-      $db = \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
-    }
-    else {
-      $db = JFactory::getDbo();
-    }
+    $db = \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
     $db->setQuery($dbQuery);
     $dbResult = $db->loadResult();
   }
