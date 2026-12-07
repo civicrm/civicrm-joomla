@@ -24,43 +24,35 @@
   */
 
 
-// Retrieve list of CiviCRM contribution page PCP'S
+// Retrieve list of CiviCRM PCP'S
 // Active
 
 // Check to ensure this file is included in Joomla!
 defined('_JEXEC') or die('Restricted access');
 
-// TODO: remove the below once JFormField no longer referenced for J4+
-if (version_compare(JVERSION, '4.0', 'ge')) {
-  class _J3_to_J4_JFormFieldCiviPCPs extends \Joomla\CMS\Form\FormField {
-    // This is the base class for J4+
-    // When we move away from J3 compatibility, there is an opportunity to
-    // specialise to one of the pre-packaged classes in libraries/src/Form/Field
-  }
-}
-else {
-  class _J3_to_J4_JFormFieldCiviPCPs extends JFormField {
-    // This is the base class for J3 and below.
-  }
-}
-
-class JFormFieldCiviPCPs extends _J3_to_J4_JFormFieldCiviPCPs {
+/*
+ * Custom list field for PCPs (Personal Campaign Pages).
+ */
+class JFormFieldCiviPCPs extends \Joomla\CMS\Form\Field\ListField {
 
   /**
-   * Element name
+   * Element type
    *
-   * @access	protected
-   * @var		string
+   * @access    protected
+   * @var       string
    */
-  var $type = 'CiviPCPs';
+  protected $type = 'CiviPCPs';
 
-  protected function getInput() {
-
-    $value = $this->value;
-    $name = $this->name;
-
+  /**
+   * Get list options.
+   *
+   * @return array
+   */
+  protected function getOptions(): array {
     // Initiate CiviCRM
-    define('CIVICRM_SETTINGS_PATH', JPATH_ROOT . '/' . 'administrator/components/com_civicrm/civicrm.settings.php');
+    if (!defined('CIVICRM_SETTINGS_PATH')) {
+      define('CIVICRM_SETTINGS_PATH', JPATH_ROOT . '/' . 'administrator/components/com_civicrm/civicrm.settings.php');
+    }
     require_once CIVICRM_SETTINGS_PATH;
 
     require_once 'CRM/Core/ClassLoader.php';
@@ -69,9 +61,7 @@ class JFormFieldCiviPCPs extends _J3_to_J4_JFormFieldCiviPCPs {
     require_once 'CRM/Core/Config.php';
     $config = CRM_Core_Config::singleton();
 
-    // Get list of all profiles and assign to options array
-    $options = array();
-
+    $options = [];
     $query = '
       SELECT id, title
       FROM civicrm_pcp
@@ -80,14 +70,12 @@ class JFormFieldCiviPCPs extends _J3_to_J4_JFormFieldCiviPCPs {
       ORDER BY title
     ';
     $dao = CRM_Core_DAO::executeQuery($query);
-    $htmlClass = version_compare(JVERSION, '4.0', 'ge') ? '\Joomla\CMS\HTML\HTMLHelper' : 'JHtml';
 
     while ($dao->fetch()) {
-      $options[] = $htmlClass::_('select.option', $dao->id, $dao->title);
+      $options[$dao->id] = $dao->title;
     }
 
-    return $htmlClass::_('select.genericlist', $options, $name, NULL, 'value', 'text', $value);
+    return $options;
   }
 }
-
 
